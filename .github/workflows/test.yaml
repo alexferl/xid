@@ -1,30 +1,84 @@
-name: Test
+name: test
+
 on:
   push:
     branches:
       - master
+      - main
   pull_request:
-    branches:
-      - master
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
-  build:
-    runs-on: '${{ matrix.os }}'
+  unit:
     strategy:
+      fail-fast: false
       matrix:
-        os:
-          - ubuntu-latest
         python-version:
-          - '3.8'
-          - '3.9'
-          - '3.10'
-          - '3.11'
+          - "3.11"
+          - "3.12"
+          - "3.13"
+          - "3.14"
+          - "3.15"
+    runs-on: ubuntu-latest
     steps:
-      - name: 'Set up Python ${{ matrix.python-version }}'
-        uses: actions/setup-python@v2
+      - name: Fetch Repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Setup uv
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
-          python-version: '${{ matrix.python-version }}'
-      - uses: actions/checkout@v2
-      - run: pip install pytest-cov codecov
-      - run: pip install -r requirements-dev.txt
-      - run: pytest --cov=./xid
-      - run: codecov
+          python-version: ${{ matrix.python-version }}
+
+      - name: Install the project
+        run: uv sync --frozen --all-extras --dev
+
+      - name: Run Tests
+        run: uv run coverage run -m unittest
+
+      - name: Report Coverage
+        run: uv run coverage report -m
+
+      - name: Generate LCOV Report
+        if: ${{ matrix.python-version == '3.15' }}
+        run: uv run coverage lcov -o coverage.lcov
+
+      - name: Upload coverage
+        if: ${{ matrix.python-version == '3.15' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: coverage-lcov
+          path: coverage.lcov
+
+      - name: Upload to Coveralls
+        if: ${{ matrix.python-version == '3.15' }}
+        uses: coverallsapp/github-action@8d6379e14d29928660c4ba802d8e85393440b329 # v2.3.8
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          file: coverage.lcov
+          format: lcov
+
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Fetch Repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Setup uv
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          python-version: '3.15'
+
+      - name: Install the project
+        run: uv sync --frozen --all-extras --dev
+
+      - name: Check lockfile
+        run: uv lock --check
+
+      - name: Audit dependencies
+        run: uv audit

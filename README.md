@@ -1,14 +1,15 @@
-# xid [![codecov](https://codecov.io/gh/alexferl/xid/branch/master/graph/badge.svg)](https://codecov.io/gh/alexferl/xid)
+# xid [![test](https://github.com/alexferl/xid/actions/workflows/test.yaml/badge.svg)](https://github.com/alexferl/xid/actions/workflows/test.yaml) [![Coverage Status](https://coveralls.io/repos/github/alexferl/xid/badge.svg?branch=master)](https://coveralls.io/github/alexferl/xid?branch=master)
 
-A Python 3.8+ port of [https://github.com/rs/xid](https://github.com/rs/xid).
+A Python 3.11+ port of [https://github.com/rs/xid](https://github.com/rs/xid).
 
-# Install
+## Install
 
-```shell script
+```shell
 pip install py-xid
 ```
 
-# Usage
+## Usage
+
 ```python
 from xid import XID
 
@@ -18,7 +19,7 @@ print(guid.string())
 # Output: bsqo1inf38q5alkk85a0
 
 print(guid.machine())
-# Output:  b'\xef\x1a4'
+# Output: b'\xef\x1a4'
 
 print(guid.pid())
 # Output: 21846
@@ -37,4 +38,15 @@ print(XID("bsqo1inf38q5alkk85a0"))
 
 print(XID(b"_5\x80\xca\xef\x1a4UV\x94AT"))
 # Output: XID('bsqo1inf38q5alkk85a0')
+```
+
+`XID` raises `InvalidXID` when given an encoded string or raw bytes with the wrong length or invalid characters.
+
+```python
+from xid import InvalidXID, XID
+
+try:
+    XID("invalid")
+except InvalidXID:
+    print("not a valid xid")
 ```
