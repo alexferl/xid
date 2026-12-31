@@ -5,7 +5,7 @@ ast-serialize==0.13.1
     # via mypy
 cfgv==3.5.0
     # via pre-commit
-coverage==7.18.0
+coverage==7.18.1
 distlib==0.4.5
     # via virtualenv
 filelock==4.7.0

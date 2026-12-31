@@ -28,7 +28,7 @@ urls.Homepage = "https://github.com/alexferl/xid"
 
 [dependency-groups]
 dev = [
-  "coverage==7.18.0",
+  "coverage==7.18.1",
   "mypy==2.5.0",
   "pre-commit==4.7.0",
   "ruff==0.17.8",
